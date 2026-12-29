@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOY | سوي — قهوة مختصة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Amiri for Arabic, Playfair Display for English serif SOY logo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        soy: {
+                            bg: '#F7F4EE',       // أوف وايت دافئ
+                            card: '#FDFBF7',     // أوف وايت أفتح للبطاقات
+                            brown: '#2B1B14',    // بني إسبريسو عميق (مطابق للشعار)
+                            medium: '#5C4337',   // بني متوسط للعناوين الفرعية
+                            muted: '#7A6357',    // بني رمادي ناعم
+                            border: '#E5DDD0',   // حدود ناعمة
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        calligraphy: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تخصيص بسيط للـ scrollbar ليتناسب مع الهوية */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F4EE;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBBDB0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2B1B14;
+        }
+    </style>
+</head>
+<body class="bg-soy-bg text-soy-brown font-sans antialiased selection:bg-soy-brown selection:text-soy-bg overflow-x-hidden">
+
+    <!-- إشعار النسخ (Toast Notification) بدلاً من alert -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-soy-brown text-soy-bg px-6 py-3 rounded-full shadow-xl flex items-center gap-2 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">تم نسخ الرقم بنجاح</span>
+    </div>
+
+    <!-- شريط عرض الافتتاح -->
+    <div id="banner-bar" class="bg-soy-brown text-soy-bg text-center py-2.5 px-4 text-xs sm:text-sm font-medium tracking-wide transition-all">
+        <span class="inline-flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-soy-bg text-soy-brown font-bold text-xs">عرض</span>
+            <span id="view-banner-text">خصم 15% بمناسبة الافتتاح — احجز الكورنر الآن!</span>
+        </span>
+    </div>
+
+    <!-- الشريط العلوي (Sticky Header) -->
+    <header class="sticky top-0 z-40 bg-soy-bg/90 backdrop-blur-md border-b border-soy-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- الشعار (SOY | سوي) -->
+                <a href="#home" class="flex flex-col items-center leading-none group">
+                    <span id="view-header-brand-en" class="font-serif text-2xl sm:text-3xl tracking-wider text-soy-brown font-medium">SOY</span>
+                    <span id="view-header-brand-ar" class="font-calligraphy text-lg sm:text-xl text-soy-brown -mt-1">سوي</span>
+                </a>
+
+                <!-- روابط التنقل لسطح المكتب -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-soy-medium">
+                    <a href="#home" class="hover:text-soy-brown transition-colors">الرئيسية</a>
+                    <a href="#story" class="hover:text-soy-brown transition-colors">قصة سوي</a>
+                    <a href="#menu" class="hover:text-soy-brown transition-colors">القائمة</a>
+                    <a href="#contact" class="hover:text-soy-brown transition-colors">تواصل معنا</a>
+                </nav>
+
+                <!-- زر واتساب سريع + زر قائمة الجوال -->
+                <div class="flex items-center gap-3">
+                    <a id="view-header-wa-btn" href="https://wa.me/966552374246" target="_blank" rel="noopener noreferrer" 
+                       class="hidden sm:inline-flex items-center gap-2 bg-soy-brown text-soy-bg px-5 py-2.5 rounded-full text-sm font-medium hover:bg-soy-medium transition-all shadow-sm">
+                        <span>احجز الآن</span>
+                    </a>
+                    <!-- زر قائمة الجوال -->
+                    <button id="mobile-menu-btn" aria-label="القائمة" class="md:hidden p-2 rounded-lg text-soy-brown hover:bg-soy-border/50 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة الجوال المنسدلة -->
+        <div id="mobile-menu" class="hidden md:hidden bg-soy-card border-b border-soy-border px-4 py-4 space-y-3 text-center">
+            <a href="#home" class="block py-2 text-soy-brown font-medium hover:bg-soy-bg rounded-lg mobile-link">الرئيسية</a>
+            <a href="#story" class="block py-2 text-soy-brown font-medium hover:bg-soy-bg rounded-lg mobile-link">قصة سوي</a>
+            <a href="#menu" class="block py-2 text-soy-brown font-medium hover:bg-soy-bg rounded-lg mobile-link">القائمة</a>
+            <a href="#contact" class="block py-2 text-soy-brown font-medium hover:bg-soy-bg rounded-lg mobile-link">تواصل معنا</a>
+            <a id="view-mobile-wa-btn" href="https://wa.me/966552374246" target="_blank" rel="noopener noreferrer" class="block py-2.5 bg-soy-brown text-soy-bg rounded-full font-medium mt-2">
+                احجز الآن عبر واتساب
+            </a>
+        </div>
+    </header>
+
+    <!-- واجهة العميل الرئيسية -->
+    <main id="customer-view">
+        <!-- القسم الرئيسي (Hero Section) -->
+        <section id="home" class="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-soy-brown/[0.03] rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative max-w-3xl mx-auto text-center">
+                <!-- شارة فرعية -->
+                <div class="inline-flex items-center gap-2 bg-soy-card border border-soy-brown/20 px-4 py-1.5 rounded-full text-xs sm:text-sm text-soy-brown font-medium mb-6 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-soy-brown animate-pulse"></span>
+                    <span id="view-hero-badge">خصم 15% بمناسبة الافتتاح</span>
+                </div>
+
+                <!-- شعار سوي الكبير -->
+                <div class="mb-6 flex flex-col items-center">
+                    <h1 id="view-hero-brand-en" class="font-serif text-7xl sm:text-8xl md:text-9xl tracking-widest text-soy-brown font-normal leading-none select-none">
+                        SOY
+                    </h1>
+                    <span id="view-hero-brand-ar" class="font-calligraphy text-5xl sm:text-6xl md:text-7xl text-soy-brown -mt-2 sm:-mt-3 select-none">
+                        سوي
+                    </span>
+                </div>
+
+                <!-- العنوان الرئيسي والوصف -->
+                <p id="view-hero-title" class="text-xl sm:text-2xl font-bold text-soy-brown mb-2">
+                    لكل لحظة حلوة
+                </p>
+                <p id="view-hero-subtitle" class="text-base sm:text-lg text-soy-medium max-w-xl mx-auto leading-relaxed mb-10 font-light">
+                    الكورنر يجيك بأي مكان بالمدينة المنورة
+                </p>
+
+                <!-- أزرار الإجراء الرئيسية -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a id="view-hero-wa-btn" href="https://wa.me/966552374246" target="_blank" rel="noopener noreferrer"
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-soy-brown text-soy-bg px-8 py-4 rounded-full text-base font-medium hover:bg-soy-medium transition-all shadow-md hover:shadow-lg">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.625.846 5.059 2.284 7.033l-1.491 5.442 5.561-1.458c1.908 1.258 4.197 1.983 6.646 1.983 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/>
+                        </svg>
+                        <span>احجز الآن عبر واتساب</span>
+                    </a>
+                    <a href="#menu" 
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent text-soy-brown border border-soy-brown/40 px-8 py-4 rounded-full text-base font-medium hover:bg-soy-brown hover:text-soy-bg transition-all">
+                        <span>تصفح القائمة</span>
+                    </a>
+                </div>
+
+                <!-- عرض سريع للرقم والحساب والموقع -->
+                <div class="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm text-soy-muted">
+                    <span class="flex items-center gap-2" dir="ltr">
+                        <svg class="w-4 h-4 text-soy-brown" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                        </svg>
+                        <span id="view-hero-phone">0552374246</span>
+                    </span>
+                    <span class="w-1 h-1 rounded-full bg-soy-border hidden sm:inline-block"></span>
+                    <span id="view-hero-handle" class="flex items-center gap-2" dir="ltr">@cofe.soy</span>
+                    <span class="w-1 h-1 rounded-full bg-soy-border hidden sm:inline-block"></span>
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-soy-brown" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span id="view-hero-city">المدينة المنورة</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم قصة سوي (نص فقط - تم حذف الفيديو) -->
+        <section id="story" class="py-20 bg-soy-card border-y border-soy-border px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <span class="text-xs font-medium tracking-widest text-soy-muted uppercase">قصة سوي</span>
+                    <h2 id="view-story-title" class="text-3xl sm:text-4xl font-bold text-soy-brown mt-2">كيف بدأت سوي؟</h2>
+                    <div class="w-12 h-0.5 bg-soy-brown/30 mx-auto mt-4"></div>
+                </div>
+
+                <div class="bg-soy-bg border border-soy-border rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-6">
+                    <div class="inline-block px-4 py-1.5 rounded-full bg-soy-card border border-soy-border text-xs font-medium text-soy-medium">
+                        من فكرة في جلسة.. إلى واقع في كل مكان
+                    </div>
+                    <h3 id="view-story-heading" class="text-2xl sm:text-3xl font-bold text-soy-brown leading-snug">
+                        إصرار حمود ومهند على صناعة فرق حقيقي
+                    </h3>
+                    <div id="view-story-body" class="text-soy-medium leading-loose text-base sm:text-lg max-w-2xl mx-auto whitespace-pre-line">
+                        بدأت حكاية سوي (SOY) من جلسة شباب بسيطة ومليئة بالتخطيط والآراء المختلفة بين فود ترك وكشك شاهي وكورنر قهوة. ومع كل التحديات، كان إصرار حمود ومهند كبيراً على تحويل فكرة "كورنر قهوة" متنقل إلى واقع ملموس.
+
+صمما الشكل بعناية، وعدّلا التفاصيل مرة بعد مرة، حتى وُلدت سوي لتكون رفيقة مناسباتكم وجلساتكم اليومية.. لأن كل تفصيلة حلوة وراها فكرة ومحاولات وتعب، واليوم الكورنر يجيك بأي مكان في المدينة المنورة.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم القائمة (Menu Section) -->
+        <section id="menu" class="py-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-xs font-medium tracking-widest text-soy-muted uppercase">تشكيلتنا المختارة</span>
+                    <h2 id="view-menu-title" class="text-3xl sm:text-4xl font-bold text-soy-brown mt-2">قائمة المشروبات</h2>
+                    <p id="view-menu-subtitle" class="text-lg font-medium text-soy-medium mt-3">بن مختار بعناية - بارد | حار</p>
+                    <div class="w-12 h-0.5 bg-soy-brown/30 mx-auto mt-4"></div>
+                </div>
+
+                <!-- شبكة المشروبات (تُبنى ديناميكياً من البيانات اللحظية) -->
+                <div id="view-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8">
+                    <!-- يتم حقن البطاقات هنا بواسطة JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم التواصل وحسابات التواصل الاجتماعي -->
+        <section id="contact" class="py-20 bg-soy-card border-t border-soy-border px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-xs font-medium tracking-widest text-soy-muted uppercase">نحن دائماً بالقرب منك</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-soy-brown mt-2">تواصل معنا وتابعنا</h2>
+                    <div class="w-12 h-0.5 bg-soy-brown/30 mx-auto mt-4"></div>
+                </div>
+
+                <!-- بطاقة رقم التواصل -->
+                <div class="bg-soy-bg border border-soy-border rounded-3xl p-8 sm:p-10 text-center mb-10 shadow-sm">
+                    <p class="text-sm text-soy-muted mb-2">للطلبات والحجوزات والاستفسارات</p>
+                    <div class="flex items-center justify-center gap-3 mb-6">
+                        <a id="view-contact-phone-link" href="tel:0552374246" dir="ltr" class="text-3xl sm:text-4xl font-bold tracking-wider text-soy-brown hover:text-soy-medium transition-colors">
+                            0552374246
+                        </a>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="view-copy-phone-btn" onclick="copyCurrentPhone()"
+                                class="inline-flex items-center gap-2 bg-soy-card border border-soy-brown/30 text-soy-brown px-6 py-3 rounded-full text-sm font-medium hover:bg-soy-brown hover:text-soy-bg transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>نسخ الرقم</span>
+                        </button>
+
+                        <a id="view-contact-call-btn" href="tel:0552374246"
+                           class="inline-flex items-center gap-2 bg-soy-card border border-soy-brown/30 text-soy-brown px-6 py-3 rounded-full text-sm font-medium hover:bg-soy-brown hover:text-soy-bg transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                            </svg>
+                            <span>اتصال مباشر</span>
+                        </a>
+
+                        <a id="view-contact-wa-btn" href="https://wa.me/966552374246" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 bg-soy-brown text-soy-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-soy-medium transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.625.846 5.059 2.284 7.033l-1.491 5.442 5.561-1.458c1.908 1.258 4.197 1.983 6.646 1.983 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/>
+                            </svg>
+                            <span>واتساب</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- حسابات التواصل الاجتماعي -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <!-- إنستغرام -->
+                    <a id="view-social-ig-link" href="https://www.instagram.com/cofe.soy/" target="_blank" rel="noopener noreferrer"
+                       class="flex flex-col items-center p-6 rounded-2xl bg-soy-bg border border-soy-border hover:border-soy-brown hover:-translate-y-1 transition-all group">
+                        <div class="w-12 h-12 rounded-full bg-soy-card border border-soy-border flex items-center justify-center text-soy-brown group-hover:bg-soy-brown group-hover:text-soy-bg transition-colors mb-4">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-soy-brown mb-1">إنستغرام</h3>
+                        <span id="view-social-ig-text" class="text-sm text-soy-muted font-medium" dir="ltr">@cofe.soy</span>
+                    </a>
+
+                    <!-- سناب شات -->
+                    <a id="view-social-snap-link" href="https://www.snapchat.com/add/cofe.soy" target="_blank" rel="noopener noreferrer"
+                       class="flex flex-col items-center p-6 rounded-2xl bg-soy-bg border border-soy-border hover:border-soy-brown hover:-translate-y-1 transition-all group">
+                        <div class="w-12 h-12 rounded-full bg-soy-card border border-soy-border flex items-center justify-center text-soy-brown group-hover:bg-soy-brown group-hover:text-soy-bg transition-colors mb-4">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.006 2c-3.133 0-5.405 2.095-5.405 5.489 0 1.157.204 2.138.308 2.559-.284.113-.703.214-1.08.214-.338 0-.627-.11-.82-.19-.14-.058-.298-.062-.438-.011-.242.089-.396.329-.378.589.026.369.317.641.642.765.344.132.893.271 1.258.504.24.153.217.441-.041.737-.782.897-2.063 1.716-3.449 2.035-.285.066-.481.326-.464.619.019.313.272.567.584.599 1.073.11 1.842.444 2.199.786.265.253.377.596.494.959.092.285.207.644.499.839.299.199.701.186 1.069.174.477-.016 1.07-.036 1.733.175.605.193 1.28.609 2.082.609.028 0 .055 0 .083-.001.028.001.056.001.083.001.802 0 1.477-.416 2.082-.609.663-.211 1.256-.191 1.733-.175.368.012.77.025 1.069-.174.292-.195.407-.554.499-.839.117-.363.229-.706.494-.959.357-.342 1.126-.676 2.199-.786.312-.032.565-.286.584-.599.017-.293-.179-.553-.464-.619-1.386-.319-2.667-1.138-3.449-2.035-.258-.296-.281-.584-.041-.737.365-.233.914-.372 1.258-.504.325-.124.616-.396.642-.765.018-.26-.136-.5-.378-.589-.14-.051-.298-.047-.438.011-.193.08-.482.19-.82.19-.377 0-.796-.101-1.08-.214.104-.421.308-1.402.308-2.559 0-3.394-2.272-5.489-5.405-5.489z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-soy-brown mb-1">سناب شات</h3>
+                        <span id="view-social-snap-text" class="text-sm text-soy-muted font-medium" dir="ltr">@cofe.soy</span>
+                    </a>
+
+                    <!-- تيك توك -->
+                    <a id="view-social-tiktok-link" href="https://www.tiktok.com/@cofe.soy" target="_blank" rel="noopener noreferrer"
+                       class="flex flex-col items-center p-6 rounded-2xl bg-soy-bg border border-soy-border hover:border-soy-brown hover:-translate-y-1 transition-all group">
+                        <div class="w-12 h-12 rounded-full bg-soy-card border border-soy-border flex items-center justify-center text-soy-brown group-hover:bg-soy-brown group-hover:text-soy-bg transition-colors mb-4">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-soy-brown mb-1">تيك توك</h3>
+                        <span id="view-social-tiktok-text" class="text-sm text-soy-muted font-medium" dir="ltr">@cofe.soy</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة تسجيل دخول المالك (Modal) -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-soy-brown/60 backdrop-blur-sm px-4">
+        <div class="bg-soy-card border border-soy-border rounded-3xl p-8 max-w-sm w-full shadow-2xl relative">
+            <button onclick="closeLoginModal()" aria-label="إغلاق" class="absolute top-4 left-4 text-soy-muted hover:text-soy-brown p-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+            <div class="text-center mb-6">
+                <span class="font-serif text-3xl text-soy-brown">SOY</span>
+                <h3 class="text-xl font-bold text-soy-brown mt-1">دخول المالك</h3>
+                <p class="text-xs text-soy-muted mt-1">أدخل كلمة المرور للوصول إلى لوحة التحكم الكاملة</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="admin-password-input" placeholder="كلمة المرور (الافتراضية: soy2026)" required
+                           class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    <p id="login-error" class="text-xs text-red-600 mt-2 hidden">كلمة المرور غير صحيحة، حاول مرة أخرى.</p>
+                </div>
+                <button type="submit" class="w-full bg-soy-brown text-soy-bg py-3 rounded-xl text-sm font-bold hover:bg-soy-medium transition-colors shadow-sm">
+                    دخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم المالك (Admin Dashboard) -->
+    <div id="admin-panel" class="hidden fixed inset-0 z-50 bg-soy-bg overflow-y-auto">
+        <!-- شريط علوي للوحة التحكم -->
+        <div class="sticky top-0 z-40 bg-soy-brown text-soy-bg shadow-md">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="font-serif text-2xl font-medium">SOY</span>
+                    <span class="h-5 w-px bg-soy-bg/30"></span>
+                    <span class="text-sm font-bold">لوحة تحكم المالك</span>
+                    <span id="cloud-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-soy-bg/20 text-soy-bg">متصل لحظياً</span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="saveSiteData()" id="save-all-btn"
+                            class="inline-flex items-center gap-2 bg-soy-bg text-soy-brown px-5 py-2 rounded-full text-sm font-bold hover:bg-soy-card transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>حفظ التعديلات</span>
+                    </button>
+                    <button onclick="exitAdminPanel()"
+                            class="inline-flex items-center gap-1.5 border border-soy-bg/40 text-soy-bg px-4 py-2 rounded-full text-sm hover:bg-soy-bg/10 transition-colors">
+                        <span>العودة لعرض العميل</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- محتوى لوحة التحكم -->
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+            <!-- التبويبات -->
+            <div class="flex flex-wrap gap-2 mb-8 border-b border-soy-border pb-4">
+                <button onclick="switchAdminTab('identity')" data-tab="identity" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-brown text-soy-bg transition-all">1. الهوية والعروض</button>
+                <button onclick="switchAdminTab('story')" data-tab="story" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-card border border-soy-border text-soy-brown hover:border-soy-brown transition-all">2. قصة سوي</button>
+                <button onclick="switchAdminTab('menu')" data-tab="menu" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-card border border-soy-border text-soy-brown hover:border-soy-brown transition-all">3. قائمة المشروبات</button>
+                <button onclick="switchAdminTab('contact')" data-tab="contact" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-card border border-soy-border text-soy-brown hover:border-soy-brown transition-all">4. التواصل والسوشيال</button>
+                <button onclick="switchAdminTab('appearance')" data-tab="appearance" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-card border border-soy-border text-soy-brown hover:border-soy-brown transition-all">5. الألوان والشكل</button>
+                <button onclick="switchAdminTab('security')" data-tab="security" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-card border border-soy-border text-soy-brown hover:border-soy-brown transition-all">6. إعدادات المالك</button>
+            </div>
+
+            <!-- تبويب 1: الهوية والعروض -->
+            <div id="tab-identity" class="admin-tab-content bg-soy-card border border-soy-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <h3 class="text-xl font-bold text-soy-brown border-b border-soy-border pb-3">الهوية البصرية وشريط العروض</h3>
+
+                <div class="flex items-center justify-between bg-soy-bg border border-soy-border rounded-2xl p-4">
+                    <div>
+                        <p class="font-bold text-soy-brown text-sm">إظهار شريط العروض العلوي</p>
+                        <p class="text-xs text-soy-muted">قم بالتعطيل لإخفاء الشريط عن العملاء</p>
+                    </div>
+                    <input type="checkbox" id="edit-banner-enabled" class="w-5 h-5 accent-soy-brown cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">اسم الموقع في المتصفح (عنوان التبويب)</label>
+                    <input type="text" id="edit-site-title" placeholder="SOY | سوي — قهوة مختصة" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">نص شريط العروض</label>
+                    <input type="text" id="edit-banner-text" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">اسم العلامة (إنجليزي)</label>
+                        <input type="text" id="edit-brand-en" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">اسم العلامة (عربي)</label>
+                        <input type="text" id="edit-brand-ar" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">شارة العرض في القسم الرئيسي</label>
+                    <input type="text" id="edit-hero-badge" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">العنوان الرئيسي (Hero Title)</label>
+                    <input type="text" id="edit-hero-title" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">الوصف الرئيسي (Hero Subtitle)</label>
+                    <input type="text" id="edit-hero-subtitle" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+            </div>
+
+            <!-- تبويب 2: قصة سوي -->
+            <div id="tab-story" class="admin-tab-content hidden bg-soy-card border border-soy-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <h3 class="text-xl font-bold text-soy-brown border-b border-soy-border pb-3">تعديل قصة سوي (نص فقط)</h3>
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">عنوان القسم الرئيسي</label>
+                    <input type="text" id="edit-story-title" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">العنوان الفرعي للقصة</label>
+                    <input type="text" id="edit-story-heading" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">نص القصة الكامل</label>
+                    <textarea id="edit-story-body" rows="6" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown leading-relaxed"></textarea>
+                </div>
+            </div>
+
+            <!-- تبويب 3: قائمة المشروبات -->
+            <div id="tab-menu" class="admin-tab-content hidden bg-soy-card border border-soy-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-soy-border pb-3">
+                    <h3 class="text-xl font-bold text-soy-brown">إدارة قائمة المشروبات</h3>
+                    <button onclick="addNewDrink()" class="inline-flex items-center gap-1.5 bg-soy-brown text-soy-bg px-4 py-2 rounded-full text-xs font-bold hover:bg-soy-medium transition-colors">
+                        <span>+ إضافة مشروب جديد</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">عنوان قسم القائمة</label>
+                        <input type="text" id="edit-menu-title" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">الوصف الفرعي للقائمة</label>
+                        <input type="text" id="edit-menu-subtitle" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                </div>
+
+                <!-- قائمة المشروبات القابلة للتعديل -->
+                <div id="admin-drinks-list" class="space-y-4">
+                    <!-- يتم حقن حقول كل مشروب هنا -->
+                </div>
+            </div>
+
+            <!-- تبويب 4: التواصل والسوشيال -->
+            <div id="tab-contact" class="admin-tab-content hidden bg-soy-card border border-soy-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <h3 class="text-xl font-bold text-soy-brown border-b border-soy-border pb-3">بيانات التواصل وحسابات السوشيال ميديا</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">رقم الجوال / واتساب</label>
+                        <input type="text" id="edit-phone" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">المدينة / الموقع</label>
+                        <input type="text" id="edit-city" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">يوزر إنستغرام</label>
+                        <input type="text" id="edit-social-ig" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">يوزر سناب شات</label>
+                        <input type="text" id="edit-social-snap" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">يوزر تيك توك</label>
+                        <input type="text" id="edit-social-tiktok" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-bold text-soy-brown mb-2">رسالة الواتساب الافتراضية للحجز</label>
+                        <textarea id="edit-wa-message" rows="3" placeholder="السلام عليكم ورحمة الله وبركاته&#10;حاب/ـه احجز الكورنر" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown leading-relaxed"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب 5: الألوان والشكل -->
+            <div id="tab-appearance" class="admin-tab-content hidden bg-soy-card border border-soy-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-soy-border pb-3">
+                    <h3 class="text-xl font-bold text-soy-brown">تخصيص الألوان والشكل العام</h3>
+                    <button type="button" onclick="resetAppearanceDefaults()" class="text-xs px-4 py-2 rounded-full bg-soy-bg border border-soy-border text-soy-brown hover:border-soy-brown font-medium transition-colors">
+                        استعادة الهوية الأصلية
+                    </button>
+                </div>
+
+                <!-- قوالب جاهزة سريعة -->
+                <div>
+                    <label class="block text-sm font-bold text-soy-brown mb-2">قوالب جاهزة</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" onclick="applyThemePreset('soy')" class="p-3 rounded-2xl bg-soy-bg border border-soy-border hover:border-soy-brown text-right transition-all">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-4 h-4 rounded-full border border-black/10" style="background:#F7F4EE"></span>
+                                <span class="w-4 h-4 rounded-full" style="background:#2B1B14"></span>
+                                <span class="text-xs font-bold text-soy-brown">أوف وايت وبني (الأصلي)</span>
+                            </div>
+                        </button>
+                        <button type="button" onclick="applyThemePreset('espresso')" class="p-3 rounded-2xl bg-soy-bg border border-soy-border hover:border-soy-brown text-right transition-all">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-4 h-4 rounded-full border border-black/10" style="background:#241610"></span>
+                                <span class="w-4 h-4 rounded-full" style="background:#F5EFE6"></span>
+                                <span class="text-xs font-bold text-soy-brown">إسبريسو داكن فاخر</span>
+                            </div>
+                        </button>
+                        <button type="button" onclick="applyThemePreset('matcha')" class="p-3 rounded-2xl bg-soy-bg border border-soy-border hover:border-soy-brown text-right transition-all">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-4 h-4 rounded-full border border-black/10" style="background:#F3F5F0"></span>
+                                <span class="w-4 h-4 rounded-full" style="background:#25382B"></span>
+                                <span class="text-xs font-bold text-soy-brown">كريمي وأخضر زيتوني</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- منتقيات الألوان -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">لون الخلفية</label>
+                        <input type="color" id="edit-color-bg" oninput="previewAppearanceFromForm()" class="w-full h-12 rounded-xl bg-soy-bg border border-soy-border p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">لون البطاقات</label>
+                        <input type="color" id="edit-color-card" oninput="previewAppearanceFromForm()" class="w-full h-12 rounded-xl bg-soy-bg border border-soy-border p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">اللون الأساسي (النصوص والأزرار)</label>
+                        <input type="color" id="edit-color-brown" oninput="previewAppearanceFromForm()" class="w-full h-12 rounded-xl bg-soy-bg border border-soy-border p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">لون النصوص الفرعية</label>
+                        <input type="color" id="edit-color-medium" oninput="previewAppearanceFromForm()" class="w-full h-12 rounded-xl bg-soy-bg border border-soy-border p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">لون النصوص الناعمة</label>
+                        <input type="color" id="edit-color-muted" oninput="previewAppearanceFromForm()" class="w-full h-12 rounded-xl bg-soy-bg border border-soy-border p-1 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">لون الحدود</label>
+                        <input type="color" id="edit-color-border" oninput="previewAppearanceFromForm()" class="w-full h-12 rounded-xl bg-soy-bg border border-soy-border p-1 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- إعدادات الشكل والتخطيط -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">شكل الزوايا (Border Radius)</label>
+                        <select id="edit-radius-style" onchange="previewAppearanceFromForm()" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                            <option value="rounded">دائري ناعم (افتراضي)</option>
+                            <option value="soft">متوسط الأناقة</option>
+                            <option value="sharp">حاد عصري</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">حجم الخط العام</label>
+                        <select id="edit-font-scale" onchange="previewAppearanceFromForm()" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                            <option value="normal">متوازن (افتراضي)</option>
+                            <option value="large">كبير ومريح</option>
+                            <option value="compact">مضغوط</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">محاذاة القسم الرئيسي</label>
+                        <select id="edit-hero-align" onchange="previewAppearanceFromForm()" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                            <option value="center">توسيط (افتراضي)</option>
+                            <option value="start">محاذاة لليمين</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">تخطيط شبكة القائمة</label>
+                        <select id="edit-menu-columns" onchange="previewAppearanceFromForm()" class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                            <option value="2">عمودان (افتراضي)</option>
+                            <option value="1">عمود واحد</option>
+                            <option value="3">3 أعمدة (على الشاشات الكبيرة)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب 6: إعدادات المالك -->
+            <div id="tab-security" class="admin-tab-content hidden bg-soy-card border border-soy-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <h3 class="text-xl font-bold text-soy-brown border-b border-soy-border pb-3">إعدادات الأمان وكلمة المرور</h3>
+                <div class="max-w-md space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-soy-brown mb-2">كلمة مرور لوحة التحكم الجديدة</label>
+                        <input type="text" id="edit-admin-password" placeholder="أدخل كلمة مرور جديدة..." class="w-full px-4 py-3 rounded-xl bg-soy-bg border border-soy-border text-soy-brown text-sm focus:outline-none focus:border-soy-brown">
+                        <p class="text-xs text-soy-muted mt-2">كلمة المرور الافتراضية الحالية هي: <span class="font-mono font-bold text-soy-brown">soy2026</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-soy-brown text-soy-bg py-10 px-4 text-center">
+        <div class="max-w-5xl mx-auto flex flex-col items-center">
+            <div class="flex flex-col items-center leading-none mb-4">
+                <span id="view-footer-brand-en" class="font-serif text-3xl tracking-widest text-soy-bg font-normal">SOY</span>
+                <span id="view-footer-brand-ar" class="font-calligraphy text-2xl text-soy-bg -mt-1">سوي</span>
+            </div>
+            <p class="text-soy-bg/80 text-sm mb-2">
+                <span id="view-footer-title">لكل لحظة حلوة</span> • <span id="view-footer-subtitle">الكورنر يجيك بأي مكان بالمدينة المنورة</span>
+            </p>
+            <p id="view-footer-meta" class="text-soy-bg/60 text-xs mb-4">المدينة المنورة • 0552374246 • @cofe.soy</p>
+            <div class="flex items-center gap-4 text-xs text-soy-bg/50">
+                <span>© <span id="year">2026</span> <span id="view-footer-copy-brand">SOY | سوي</span> — جميع الحقوق محفوظة.</span>
+                <span>•</span>
+                <button onclick="openLoginModal()" class="text-soy-bg/40 hover:text-soy-bg underline underline-offset-4 transition-colors">
+                    دخول المالك
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ربط Firebase Firestore اللحظي + منطق الموقع ولوحة التحكم -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // البيانات الافتراضية للموقع (تُستخدم فوراً وحتى لو لم يتوفر اتصال لحظي)
+        const DEFAULT_DATA = {
+            siteTitle: "SOY | سوي — قهوة مختصة",
+            bannerEnabled: true,
+            bannerText: "خصم 15% بمناسبة الافتتاح — احجز الكورنر الآن!",
+            brandEn: "SOY",
+            brandAr: "سوي",
+            heroBadge: "خصم 15% بمناسبة الافتتاح",
+            heroTitle: "لكل لحظة حلوة",
+            heroSubtitle: "الكورنر يجيك بأي مكان بالمدينة المنورة",
+            storyTitle: "كيف بدأت سوي؟",
+            storyHeading: "إصرار حمود ومهند على صناعة فرق حقيقي",
+            storyBody: "بدأت حكاية سوي (SOY) من جلسة شباب بسيطة ومليئة بالتخطيط والآراء المختلفة بين فود ترك وكشك شاهي وكورنر قهوة. ومع كل التحديات، كان إصرار حمود ومهند كبيراً على تحويل فكرة \"كورنر قهوة\" متنقل إلى واقع ملموس.\n\nصمما الشكل بعناية، وعدّلا التفاصيل مرة بعد مرة، حتى وُلدت سوي لتكون رفيقة مناسباتكم وجلساتكم اليومية.. لأن كل تفصيلة حلوة وراها فكرة ومحاولات وتعب، واليوم الكورنر يجيك بأي مكان في المدينة المنورة.",
+            menuTitle: "قائمة المشروبات",
+            menuSubtitle: "بن مختار بعناية - بارد | حار",
+            phone: "0552374246",
+            city: "المدينة المنورة",
+            instagram: "cofe.soy",
+            snapchat: "cofe.soy",
+            tiktok: "cofe.soy",
+            waMessage: "السلام عليكم ورحمة الله وبركاته \nحاب/ـه احجز الكورنر",
+            adminPassword: "soy2026",
+            appearance: {
+                bg: "#F7F4EE",
+                card: "#FDFBF7",
+                brown: "#2B1B14",
+                medium: "#5C4337",
+                muted: "#7A6357",
+                border: "#E5DDD0",
+                radiusStyle: "rounded",
+                fontScale: "normal",
+                heroAlign: "center",
+                menuColumns: "2"
+            },
+            drinks: [
+                {
+                    id: "d1",
+                    name: "كركديه",
+                    type: "بارد",
+                    price: "",
+                    desc: "مشروب الكركديه البارد المنعش بنكهته الغنية والمتوازنة، محضر بعناية ليمنحك انتعاشاً مثالياً."
+                },
+                {
+                    id: "d2",
+                    name: "قهوة اليوم",
+                    type: "بارد / حار",
+                    price: "",
+                    desc: "قهوة سوداء محضرة يومياً من أجود المحاصيل المختصة، بقوام غني ومذاق أصيل يرافق يومك."
+                },
+                {
+                    id: "d3",
+                    name: "V60",
+                    type: "بارد / حار",
+                    price: "",
+                    desc: "قهوة مقطرة يدوياً بعناية فائقة لإبراز الإيحاءات العطرية والحمضية المتوازنة لكل محصول."
+                },
+                {
+                    id: "d4",
+                    name: "ليمون ونعناع",
+                    type: "بارد",
+                    price: "",
+                    desc: "مزيج الليمون الطازج وأوراق النعناع الخضراء المنعشة، محضر ليجدد طاقتك ببرودة وانتعاش."
+                }
+            ]
+        };
+
+        let siteData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let db = null;
+        let docRef = null;
+        let currentUser = null;
+
+        // تهيئة Firebase والاتصال اللحظي
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.warn("Firebase config not found, running in local state.");
+                    updateCloudStatus(false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                // المصادقة أولاً (RULE 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // مسار عام للبيانات ليظهر التعديل فوراً لجميع العملاء (RULE 1)
+                docRef = doc(db, 'artifacts', appId, 'public', 'data', 'siteConfig', 'main');
+
+                // الاستماع اللحظي للتغييرات
+                onSnapshot(docRef, (snap) => {
+                    if (snap.exists()) {
+                        const remote = snap.data();
+                        siteData = { ...DEFAULT_DATA, ...remote };
+                        if (!Array.isArray(siteData.drinks)) {
+                            siteData.drinks = DEFAULT_DATA.drinks;
+                        }
+                        renderCustomerView();
+                        updateCloudStatus(true);
+                    } else {
+                        // حفظ البيانات الافتراضية أول مرة
+                        setDoc(docRef, siteData).catch(() => {});
+                        updateCloudStatus(true);
+                    }
+                }, (error) => {
+                    console.error("Snapshot error:", error);
+                    updateCloudStatus(false);
+                });
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                updateCloudStatus(false);
+            }
+        }
+
+        function updateCloudStatus(connected) {
+            const badge = document.getElementById('cloud-status-badge');
+            if (!badge) return;
+            if (connected) {
+                badge.textContent = "متصل لحظياً";
+                badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-100 border border-emerald-400/30";
+            } else {
+                badge.textContent = "وضع محلي";
+                badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-100 border border-amber-400/30";
+            }
+        }
+
+        // تنسيق رقم الواتساب السعودي
+        function formatWaNumber(phone) {
+            const clean = String(phone || '').replace(/\D/g, '');
+            if (clean.startsWith('05')) return '966' + clean.slice(1);
+            if (clean.startsWith('966')) return clean;
+            return clean;
+        }
+
+        // توليد نص الاسم العربي بدون حركات تشكيل
+        function formatSoyBrandHtml(text) {
+            return escapeHtml(String(text || '').trim());
+        }
+
+        // تطبيق الألوان والشكل العام على الصفحة فوراً
+        function applyAppearance() {
+            const app = { ...DEFAULT_DATA.appearance, ...(siteData.appearance || {}) };
+            const root = document.documentElement;
+
+            root.style.setProperty('--soy-bg', app.bg);
+            root.style.setProperty('--soy-card', app.card);
+            root.style.setProperty('--soy-brown', app.brown);
+            root.style.setProperty('--soy-medium', app.medium);
+            root.style.setProperty('--soy-muted', app.muted);
+            root.style.setProperty('--soy-border', app.border);
+
+            // تطبيق الألوان مباشرة لضمان الاستجابة الفورية مع Tailwind
+            document.body.style.backgroundColor = app.bg;
+            document.body.style.color = app.brown;
+
+            // حجم الخط
+            document.body.classList.remove('text-[15px]', 'text-base', 'text-[18px]');
+            if (app.fontScale === 'large') document.body.classList.add('text-[18px]');
+            else if (app.fontScale === 'compact') document.body.classList.add('text-[15px]');
+            else document.body.classList.add('text-base');
+
+            // محاذاة القسم الرئيسي
+            const heroSection = document.querySelector('#home > div.relative');
+            if (heroSection) {
+                heroSection.classList.toggle('text-center', app.heroAlign !== 'start');
+                heroSection.classList.toggle('text-right', app.heroAlign === 'start');
+            }
+
+            // تخطيط شبكة القائمة
+            const menuGrid = document.getElementById('view-menu-grid');
+            if (menuGrid) {
+                menuGrid.classList.remove('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3');
+                if (app.menuColumns === '1') {
+                    menuGrid.classList.add('grid-cols-1');
+                } else if (app.menuColumns === '3') {
+                    menuGrid.classList.add('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3');
+                } else {
+                    menuGrid.classList.add('grid-cols-1', 'sm:grid-cols-2');
+                }
+            }
+
+            // شكل الزوايا للبطاقات والأقسام
+            const radiusMap = {
+                rounded: '24px',
+                soft: '12px',
+                sharp: '2px'
+            };
+            const rVal = radiusMap[app.radiusStyle] || '24px';
+            document.querySelectorAll('#story > div > div:last-child, #contact > div > div:nth-child(2), #view-menu-grid > div').forEach(el => {
+                el.style.borderRadius = rVal;
+            });
+        }
+
+        // تحديث واجهة العميل بالكامل من siteData
+        function renderCustomerView() {
+            applyAppearance();
+            if (siteData.siteTitle) {
+                document.title = siteData.siteTitle;
+            }
+            // شريط العروض
+            const bannerBar = document.getElementById('banner-bar');
+            bannerBar.classList.toggle('hidden', !siteData.bannerEnabled);
+            document.getElementById('view-banner-text').textContent = siteData.bannerText;
+
+            // الهيدر والشعار
+            document.getElementById('view-header-brand-en').textContent = siteData.brandEn;
+            document.getElementById('view-header-brand-ar').innerHTML = formatSoyBrandHtml(siteData.brandAr);
+            document.getElementById('view-hero-brand-en').textContent = siteData.brandEn;
+            document.getElementById('view-hero-brand-ar').innerHTML = formatSoyBrandHtml(siteData.brandAr);
+            document.getElementById('view-footer-brand-en').textContent = siteData.brandEn;
+            document.getElementById('view-footer-brand-ar').innerHTML = formatSoyBrandHtml(siteData.brandAr);
+            document.getElementById('view-footer-copy-brand').innerHTML = `${escapeHtml(siteData.brandEn)} | ${formatSoyBrandHtml(siteData.brandAr)}`;
+            const waBase = `https://wa.me/${formatWaNumber(siteData.phone)}`;
+            const waDefaultText = encodeURIComponent(siteData.waMessage || "السلام عليكم ورحمة الله وبركاته \nحاب/ـه احجز الكورنر");
+            const waFullLink = `${waBase}?text=${waDefaultText}`;
+            document.getElementById('view-header-wa-btn').href = waFullLink;
+            document.getElementById('view-mobile-wa-btn').href = waFullLink;
+            document.getElementById('view-hero-wa-btn').href = waFullLink;
+            document.getElementById('view-contact-wa-btn').href = waFullLink;
+
+            // قصة سوي
+            document.getElementById('view-story-title').textContent = siteData.storyTitle;
+            document.getElementById('view-story-heading').textContent = siteData.storyHeading;
+            document.getElementById('view-story-body').textContent = siteData.storyBody;
+
+            // القائمة
+            document.getElementById('view-menu-title').textContent = siteData.menuTitle;
+            document.getElementById('view-menu-subtitle').textContent = siteData.menuSubtitle;
+            const menuGrid = document.getElementById('view-menu-grid');
+            menuGrid.innerHTML = '';
+
+            siteData.drinks.forEach(drink => {
+                const msg = encodeURIComponent(`السلام عليكم، أرغب بطلب: ${drink.name} من ${siteData.brandEn}`);
+                const priceHtml = drink.price && drink.price.trim() !== ''
+                    ? `<span class="text-lg font-bold text-soy-brown">${escapeHtml(drink.price)}</span>`
+                    : '';
+                const badgeClass = drink.type.includes('حار')
+                    ? 'bg-soy-brown text-soy-bg'
+                    : 'bg-soy-bg text-soy-medium border border-soy-border';
+
+                const card = document.createElement('div');
+                card.className = "bg-soy-card border border-soy-border rounded-3xl p-7 hover:border-soy-brown/50 transition-all flex flex-col justify-between shadow-sm hover:shadow-md";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-2xl font-bold text-soy-brown">${escapeHtml(drink.name)}</h3>
+                                ${priceHtml}
+                            </div>
+                            <span class="text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${badgeClass}">${escapeHtml(drink.type)}</span>
+                        </div>
+                        <p class="text-sm text-soy-medium leading-relaxed mb-6">${escapeHtml(drink.desc)}</p>
+                    </div>
+                    <a href="${waBase}?text=${msg}" target="_blank" rel="noopener noreferrer"
+                       class="w-full inline-flex items-center justify-center gap-2 bg-soy-bg border border-soy-brown/30 text-soy-brown py-3 rounded-full text-sm font-medium hover:bg-soy-brown hover:text-soy-bg transition-all">
+                        <span>اطلب عبر واتساب</span>
+                    </a>
+                `;
+                menuGrid.appendChild(card);
+            });
+
+            // التواصل والسوشيال
+            document.getElementById('view-contact-phone-link').textContent = siteData.phone;
+            document.getElementById('view-contact-phone-link').href = `tel:${siteData.phone}`;
+            document.getElementById('view-contact-call-btn').href = `tel:${siteData.phone}`;
+
+            const igUser = siteData.instagram.replace(/^@/, '');
+            const snapUser = siteData.snapchat.replace(/^@/, '');
+            const tiktokUser = siteData.tiktok.replace(/^@/, '');
+
+            document.getElementById('view-social-ig-link').href = `https://www.instagram.com/${igUser}/`;
+            document.getElementById('view-social-ig-text').textContent = '@' + igUser;
+
+            document.getElementById('view-social-snap-link').href = `https://www.snapchat.com/add/${snapUser}`;
+            document.getElementById('view-social-snap-text').textContent = '@' + snapUser;
+
+            document.getElementById('view-social-tiktok-link').href = `https://www.tiktok.com/@${tiktokUser}`;
+            document.getElementById('view-social-tiktok-text').textContent = '@' + tiktokUser;
+
+            // الفوتر
+            document.getElementById('view-footer-title').textContent = siteData.heroTitle;
+            document.getElementById('view-footer-subtitle').textContent = siteData.heroSubtitle;
+            document.getElementById('view-footer-meta').textContent = `${siteData.city} • ${siteData.phone} • @${igUser}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // تعبئة حقول لوحة التحكم بالبيانات الحالية
+        function populateAdminForm() {
+            document.getElementById('edit-site-title').value = siteData.siteTitle || DEFAULT_DATA.siteTitle;
+            document.getElementById('edit-banner-enabled').checked = !!siteData.bannerEnabled;
+            document.getElementById('edit-banner-text').value = siteData.bannerText;
+            document.getElementById('edit-brand-en').value = siteData.brandEn;
+            document.getElementById('edit-brand-ar').value = siteData.brandAr;
+            document.getElementById('edit-hero-badge').value = siteData.heroBadge;
+            document.getElementById('edit-hero-title').value = siteData.heroTitle;
+            document.getElementById('edit-hero-subtitle').value = siteData.heroSubtitle;
+
+            document.getElementById('edit-story-title').value = siteData.storyTitle;
+            document.getElementById('edit-story-heading').value = siteData.storyHeading;
+            document.getElementById('edit-story-body').value = siteData.storyBody;
+
+            document.getElementById('edit-menu-title').value = siteData.menuTitle;
+            document.getElementById('edit-menu-subtitle').value = siteData.menuSubtitle;
+
+            document.getElementById('edit-phone').value = siteData.phone;
+            document.getElementById('edit-city').value = siteData.city;
+            document.getElementById('edit-social-ig').value = siteData.instagram;
+            document.getElementById('edit-social-snap').value = siteData.snapchat;
+            document.getElementById('edit-social-tiktok').value = siteData.tiktok;
+            document.getElementById('edit-wa-message').value = siteData.waMessage || "السلام عليكم ورحمة الله وبركاته \nحاب/ـه احجز الكورنر";
+
+            const app = { ...DEFAULT_DATA.appearance, ...(siteData.appearance || {}) };
+            document.getElementById('edit-color-bg').value = app.bg;
+            document.getElementById('edit-color-card').value = app.card;
+            document.getElementById('edit-color-brown').value = app.brown;
+            document.getElementById('edit-color-medium').value = app.medium;
+            document.getElementById('edit-color-muted').value = app.muted;
+            document.getElementById('edit-color-border').value = app.border;
+            document.getElementById('edit-radius-style').value = app.radiusStyle;
+            document.getElementById('edit-font-scale').value = app.fontScale;
+            document.getElementById('edit-hero-align').value = app.heroAlign;
+            document.getElementById('edit-menu-columns').value = app.menuColumns;
+
+            document.getElementById('edit-admin-password').value = '';
+
+            renderAdminDrinksList();
+        }
+
+        function renderAdminDrinksList() {
+            const container = document.getElementById('admin-drinks-list');
+            container.innerHTML = '';
+
+            siteData.drinks.forEach((drink, idx) => {
+                const row = document.createElement('div');
+                row.className = "p-5 rounded-2xl bg-soy-bg border border-soy-border space-y-3";
+                row.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-soy-muted">مشروب #${idx + 1}</span>
+                        <button onclick="deleteDrink(${idx})" class="text-xs text-red-600 hover:underline font-medium">حذف المشروب</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" value="${escapeHtml(drink.name)}" onchange="updateDrinkField(${idx}, 'name', this.value)" placeholder="اسم المشروب" class="px-3 py-2 rounded-xl bg-soy-card border border-soy-border text-sm text-soy-brown">
+                        <input type="text" value="${escapeHtml(drink.price)}" onchange="updateDrinkField(${idx}, 'price', this.value)" placeholder="السعر (مثال: 16 ر.س - اختياري)" class="px-3 py-2 rounded-xl bg-soy-card border border-soy-border text-sm text-soy-brown">
+                        <select onchange="updateDrinkField(${idx}, 'type', this.value)" class="px-3 py-2 rounded-xl bg-soy-card border border-soy-border text-sm text-soy-brown">
+                            <option value="بارد" ${drink.type === 'بارد' ? 'selected' : ''}>بارد</option>
+                            <option value="حار" ${drink.type === 'حار' ? 'selected' : ''}>حار</option>
+                            <option value="بارد / حار" ${drink.type === 'بارد / حار' ? 'selected' : ''}>بارد / حار</option>
+                        </select>
+                    </div>
+                    <textarea rows="2" onchange="updateDrinkField(${idx}, 'desc', this.value)" placeholder="وصف المشروب" class="w-full px-3 py-2 rounded-xl bg-soy-card border border-soy-border text-sm text-soy-brown">${escapeHtml(drink.desc)}</textarea>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // دوال عامة متاحة للواجهة (window)
+        window.updateDrinkField = function(idx, field, value) {
+            if (siteData.drinks[idx]) {
+                siteData.drinks[idx][field] = value;
+            }
+        };
+
+        window.addNewDrink = function() {
+            siteData.drinks.push({
+                id: 'd' + Date.now(),
+                name: 'مشروب جديد',
+                type: 'بارد',
+                price: '',
+                desc: 'وصف قصير للمشروب...'
+            });
+            renderAdminDrinksList();
+            window.showToast('تمت إضافة مشروب جديد — اضغط حفظ التعديلات');
+        };
+
+        window.deleteDrink = function(idx) {
+            siteData.drinks.splice(idx, 1);
+            renderAdminDrinksList();
+            window.showToast('تم حذف المشروب — اضغط حفظ التعديلات');
+        };
+
+        window.previewAppearanceFromForm = function() {
+            siteData.appearance = {
+                bg: document.getElementById('edit-color-bg').value,
+                card: document.getElementById('edit-color-card').value,
+                brown: document.getElementById('edit-color-brown').value,
+                medium: document.getElementById('edit-color-medium').value,
+                muted: document.getElementById('edit-color-muted').value,
+                border: document.getElementById('edit-color-border').value,
+                radiusStyle: document.getElementById('edit-radius-style').value,
+                fontScale: document.getElementById('edit-font-scale').value,
+                heroAlign: document.getElementById('edit-hero-align').value,
+                menuColumns: document.getElementById('edit-menu-columns').value
+            };
+            applyAppearance();
+        };
+
+        window.applyThemePreset = function(preset) {
+            const presets = {
+                soy: { bg: '#F7F4EE', card: '#FDFBF7', brown: '#2B1B14', medium: '#5C4337', muted: '#7A6357', border: '#E5DDD0' },
+                espresso: { bg: '#241610', card: '#322018', brown: '#F5EFE6', medium: '#DFD2C3', muted: '#B8A694', border: '#4A3328' },
+                matcha: { bg: '#F3F5F0', card: '#FFFFFF', brown: '#25382B', medium: '#455E4D', muted: '#6A8272', border: '#D7E0D9' }
+            };
+            const p = presets[preset];
+            if (!p) return;
+            siteData.appearance = { ...DEFAULT_DATA.appearance, ...(siteData.appearance || {}), ...p };
+            populateAdminForm();
+            applyAppearance();
+            window.showToast('تم تطبيق القالب — اضغط حفظ التعديلات لنشره');
+        };
+
+        window.resetAppearanceDefaults = function() {
+            siteData.appearance = JSON.parse(JSON.stringify(DEFAULT_DATA.appearance));
+            populateAdminForm();
+            applyAppearance();
+            window.showToast('تمت استعادة الهوية الأصلية');
+        };
+
+        window.saveSiteData = async function() {
+            siteData.siteTitle = document.getElementById('edit-site-title').value.trim() || DEFAULT_DATA.siteTitle;
+            siteData.bannerEnabled = document.getElementById('edit-banner-enabled').checked;
+            siteData.bannerText = document.getElementById('edit-banner-text').value.trim();
+            siteData.brandEn = document.getElementById('edit-brand-en').value.trim() || 'SOY';
+            siteData.brandAr = document.getElementById('edit-brand-ar').value.trim() || 'سوي';
+            siteData.heroBadge = document.getElementById('edit-hero-badge').value.trim();
+            siteData.heroTitle = document.getElementById('edit-hero-title').value.trim();
+            siteData.heroSubtitle = document.getElementById('edit-hero-subtitle').value.trim();
+
+            siteData.storyTitle = document.getElementById('edit-story-title').value.trim();
+            siteData.storyHeading = document.getElementById('edit-story-heading').value.trim();
+            siteData.storyBody = document.getElementById('edit-story-body').value;
+
+            siteData.menuTitle = document.getElementById('edit-menu-title').value.trim();
+            siteData.menuSubtitle = document.getElementById('edit-menu-subtitle').value.trim();
+
+            siteData.phone = document.getElementById('edit-phone').value.trim();
+            siteData.city = document.getElementById('edit-city').value.trim();
+            siteData.instagram = document.getElementById('edit-social-ig').value.trim().replace(/^@/, '');
+            siteData.snapchat = document.getElementById('edit-social-snap').value.trim().replace(/^@/, '');
+            siteData.tiktok = document.getElementById('edit-social-tiktok').value.trim().replace(/^@/, '');
+            siteData.waMessage = document.getElementById('edit-wa-message').value.trim() || "السلام عليكم ورحمة الله وبركاته \nحاب/ـه احجز الكورنر";
+            window.previewAppearanceFromForm();
+
+            const newPass = document.getElementById('edit-admin-password').value.trim();
+            if (newPass) {
+                siteData.adminPassword = newPass;
+                document.getElementById('edit-admin-password').value = '';
+            }
+
+            // تحديث واجهة العميل فوراً
+            renderCustomerView();
+
+            // حفظ في السحابة (Firebase Firestore) ليظهر فوراً عند جميع العملاء
+            try {
+                if (docRef && currentUser) {
+                    await setDoc(docRef, siteData);
+                    window.showToast('تم حفظ التعديلات وتحديثها لجميع العملاء لحظياً!');
+                } else {
+                    window.showToast('تم حفظ التعديلات محلياً في هذه الجلسة.');
+                }
+            } catch (err) {
+                console.error("Save error:", err);
+                window.showToast('حدث خطأ أثناء الحفظ السحابي، تم التحديث محلياً.');
+            }
+        };
+
+        window.openLoginModal = function() {
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('admin-password-input').value = '';
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeLoginModal = function() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-password-input').value;
+            if (input === (siteData.adminPassword || 'soy2026')) {
+                window.closeLoginModal();
+                populateAdminForm();
+                document.getElementById('admin-panel').classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        };
+
+        window.exitAdminPanel = function() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        };
+
+        window.switchAdminTab = function(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = "admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-brown text-soy-bg transition-all";
+                } else {
+                    btn.className = "admin-tab-btn px-4 py-2 rounded-full text-sm font-medium bg-soy-card border border-soy-border text-soy-brown hover:border-soy-brown transition-all";
+                }
+            });
+        };
+
+        window.copyCurrentPhone = function() {
+            window.copyText(siteData.phone, 'تم نسخ الرقم ' + siteData.phone + ' بنجاح');
+        };
+
+        window.copyText = function(text, message) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                window.showToast(message || 'تم النسخ بنجاح');
+            } catch (err) {
+                window.showToast('يرجى نسخ الرقم يدوياً: ' + text);
+            }
+            document.body.removeChild(tempInput);
+        };
+
+        let toastTimeout;
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        };
+
+        // تشغيل القائمة في الجوال وتحديث السنة
+        document.getElementById('year').textContent = new Date().getFullYear();
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // العرض المبدئي السلس ثم الاتصال اللحظي
+        renderCustomerView();
+        initFirebase();
+    </script>
+</body>
+</html>
